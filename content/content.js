@@ -388,6 +388,7 @@
       } else audio.pause();
     });
     player._wabxAudio = audio;
+    player._wabxViewer = viewer; // o áudio deste player (a mensagem pode ter outros arquivos, ex.: PDF)
     audio.addEventListener('play', () => { playBtn.innerHTML = ICON.pause; });
     audio.addEventListener('pause', () => { playBtn.innerHTML = ICON.play; });
     audio.addEventListener('ended', () => { seek.value = '0'; time.textContent = fmt(dur()); });
@@ -463,6 +464,7 @@
   async function transcribe(msg, viewer, player, silent) {
     const msgId = msg.getAttribute('data-id');
     if (!msgId || inFlight.has(msgId)) return;
+    if (!viewer || !isAudioItem(viewer)) return; // nunca envia PDF, imagem etc. para transcrever
     if (transcripts.has(msgId)) { showTranscript(player, transcripts.get(msgId)); return; }
     if (!alive()) { toast('A extensão foi atualizada — recarregue a página.', true); return; }
     if (!cfg.webhookUrl) {
@@ -476,6 +478,9 @@
       const resp = await fetch(viewer.getAttribute('data-src'), { credentials: 'include' });
       if (!resp.ok) throw new Error('Download do áudio falhou (HTTP ' + resp.status + ')');
       const blob = await resp.blob();
+      if (blob.type && /^(application|image|text)\//.test(blob.type) && !/ogg|webm|octet-stream/.test(blob.type)) {
+        throw new Error('O arquivo baixado não é um áudio (' + blob.type + ')');
+      }
       if (blob.size > 20 * 1024 * 1024) throw new Error('Áudio grande demais para transcrever (>20 MB)');
       const fileName = viewer.getAttribute('data-title') || 'audio.oga';
       const res = await chrome.runtime.sendMessage({
@@ -534,7 +539,8 @@
       // automático só para áudios recebidos hoje; os mais antigos ficam no botão manual
       if (!isFromToday(player)) return;
       const msg = player.closest('.bx-im-message-base__wrap');
-      const viewer = $('.bx-im-base-file-item__viewer-container', msg);
+      // usa o arquivo do próprio player: o 1º anexo da mensagem pode não ser o áudio
+      const viewer = player._wabxViewer;
       // dá tempo de o cache/colheita de transcrições existentes preencher antes de gastar uma chamada
       if (msg && viewer) setTimeout(() => transcribe(msg, viewer, player, true), 800);
     });

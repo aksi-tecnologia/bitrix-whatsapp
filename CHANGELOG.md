@@ -6,6 +6,11 @@ Release é a seção da versão neste arquivo, então escreva aqui o que mudou
 
 Formato: `## [x.y.z] - AAAA-MM-DD`, seguido da lista de mudanças.
 
+## [0.2.4] - 2026-12-10
+
+### Corrigido
+- Transcrição automática de mensagem com áudio e outro anexo juntos (ex.: PDF + áudio): a extensão pegava o primeiro arquivo da mensagem e mandava o PDF para o webhook como se fosse áudio. Agora usa o arquivo do próprio player e nunca envia anexos que não são áudio.
+
 ## [0.2.3] - 2026-11-25
 
 ### Novo
