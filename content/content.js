@@ -346,8 +346,31 @@
 
   // ---------- player + transcrição ----------
   function isAudioItem(viewer) {
+    if (viewer.tagName === 'AUDIO') return true; // mensagem de voz nativa do Bitrix
     if (viewer.getAttribute('data-viewer-type') === 'audio') return true;
     return AUDIO_EXT.test(viewer.getAttribute('data-title') || '');
+  }
+
+  // Dados do áudio. Aceita os dois formatos que os conectores geram:
+  // - anexo de arquivo (.bx-im-base-file-item__viewer-container, com data-src/data-title)
+  // - mensagem de voz nativa (<audio class="bx-im-audio-player__audio-source">), em que o
+  //   nome e o id do arquivo só aparecem na URL de download (fileName=…, fileId=…)
+  function audioInfo(viewer) {
+    if (viewer.tagName === 'AUDIO') {
+      const src = viewer.getAttribute('src') || viewer.currentSrc || '';
+      let q = null;
+      try { q = new URL(src, location.href).searchParams; } catch (e) { /* src inválido */ }
+      return {
+        src,
+        fileName: (q && q.get('fileName')) || 'audio.ogg',
+        fileId: (q && q.get('fileId')) || ''
+      };
+    }
+    return {
+      src: viewer.getAttribute('data-src') || '',
+      fileName: viewer.getAttribute('data-title') || 'audio.oga',
+      fileId: viewer.getAttribute('data-object-id') || ''
+    };
   }
 
   function publicUrlOf(msgEl) {
@@ -356,13 +379,17 @@
   }
 
   function enhanceAudio(viewer) {
-    const item = viewer.closest('.bx-im-base-file-item__container');
+    // anexo de arquivo: o bloco do arquivo; voz nativa: o player do Bitrix inteiro
+    const item = viewer.tagName === 'AUDIO'
+      ? viewer.closest('.bx-im-audio-player__scope')
+      : viewer.closest('.bx-im-base-file-item__container');
     const msg = viewer.closest('.bx-im-message-base__wrap');
     if (!item || !msg || !isAudioItem(viewer)) return;
     const next = item.nextElementSibling;
     if (next && next.classList.contains('wabx-player')) return;
-    const src = viewer.getAttribute('data-src');
+    const src = audioInfo(viewer).src;
     if (!src) return;
+    if (viewer.tagName === 'AUDIO') viewer.pause(); // o player do Bitrix fica escondido
     const msgId = msg.getAttribute('data-id');
 
     const audio = new Audio();
@@ -476,21 +503,22 @@
     inFlight.add(msgId);
     player.classList.add('wabx-busy');
     try {
-      const resp = await fetch(viewer.getAttribute('data-src'), { credentials: 'include' });
+      const info = audioInfo(viewer);
+      const resp = await fetch(info.src, { credentials: 'include' });
       if (!resp.ok) throw new Error('Download do áudio falhou (HTTP ' + resp.status + ')');
       const blob = await resp.blob();
       if (blob.type && /^(application|image|text)\//.test(blob.type) && !/ogg|webm|octet-stream/.test(blob.type)) {
         throw new Error('O arquivo baixado não é um áudio (' + blob.type + ')');
       }
       if (blob.size > 20 * 1024 * 1024) throw new Error('Áudio grande demais para transcrever (>20 MB)');
-      const fileName = viewer.getAttribute('data-title') || 'audio.oga';
+      const fileName = info.fileName;
       const res = await chrome.runtime.sendMessage({
         type: 'wabx:transcribe',
         payload: {
           dialogId: dialogId || '',
           chatId: (dialogId || '').replace(/^chat/, ''),
           messageId: msgId,
-          fileId: viewer.getAttribute('data-object-id') || '',
+          fileId: info.fileId,
           fileName,
           mimeType: blob.type && blob.type.startsWith('audio/') ? blob.type : 'audio/ogg',
           publicUrl: publicUrlOf(msg),
@@ -563,7 +591,7 @@
     if (!list) return;
     harvestTranscripts(list);
     if (cfg.player) {
-      $$('.bx-im-base-file-item__viewer-container', list).forEach(enhanceAudio);
+      $$('.bx-im-base-file-item__viewer-container, audio.bx-im-audio-player__audio-source', list).forEach(enhanceAudio);
       autoTranscribeVisible();
     }
   }

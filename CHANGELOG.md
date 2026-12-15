@@ -6,6 +6,11 @@ Release é a seção da versão neste arquivo, então escreva aqui o que mudou
 
 Formato: `## [x.y.z] - AAAA-MM-DD`, seguido da lista de mudanças.
 
+## [0.2.6] - 2026-12-15
+
+### Novo
+- O player da extensão (play, barra de tempo, velocidade, transcrever e baixar) agora também substitui o player padrão do Bitrix nas mensagens de voz nativas, que alguns conectores geram (áudio .ogg em vez de anexo .oga). Assim todos os áudios ficam no mesmo padrão, com o botão de transcrever e a transcrição automática.
+
 ## [0.2.5] - 2026-12-15
 
 ### Novo

@@ -35,6 +35,9 @@ html.wabx-on .bx-im-send-panel__container { position: relative; }
 
 /* player de áudio no balão */
 .wabx-audio-replaced { display: none !important; }
+/* reserva: se o Bitrix re-renderizar e tirar a classe, o original continua escondido enquanto houver o nosso player ao lado */
+.bx-im-base-file-item__container:has(+ .wabx-player),
+.bx-im-audio-player__scope:has(+ .wabx-player) { display: none !important; }
 .wabx-player { min-width: 270px; max-width: 360px; padding: 4px 2px 2px; font-family: "Segoe UI", Helvetica, Arial, sans-serif; }
 .wabx-player-row { display: flex; align-items: center; gap: 6px; }
 .wabx-play {

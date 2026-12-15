@@ -63,7 +63,7 @@ A extensão só age quando a página tem o bate-papo de Canal Aberto (div `.bx-i
 - **Gravador**: botão de microfone no compositor. Na primeira vez o Chrome pede acesso ao microfone. Grava em Opus e gera um `.ogg` (WebCodecs + muxer próprio em `content/ogg.js`; se o navegador não suportar, usa MediaRecorder/webm). Com o formato MP3 nas opções, gera um `.mp3` mono a 64 kbps com o [LAME](https://lame.sourceforge.io/) (lamejs, LGPL) em `content/vendor/`. Esc descarta a gravação.
 - **Prévia antes de enviar** (desde a v0.2.1): ao parar, o compositor mostra um mini player com 🗑 descartar, ▶ ouvir, barra de tempo e ➤ enviar. Só o ➤ da prévia anexa o áudio. Dá para desligar nas opções.
 - **Envio ao chat:** o arquivo é enviado simulando arrastar e soltar, o que abre a janela "Selecionados" do Bitrix; se o Bitrix não aceitar, tenta colar; se também falhar, o arquivo é baixado para envio manual.
-- **Player**: mensagens com áudio (.oga, .ogg, .mp3…) ganham player com velocidade 1× / 1,5× / 2×.
+- **Player**: mensagens com áudio (.oga, .ogg, .mp3…) ganham player com velocidade 1× / 1,5× / 2×. Vale para os dois formatos que os conectores geram: áudio como anexo de arquivo e mensagem de voz nativa do Bitrix (desde a v0.2.6).
 
 ### Transcrição de áudio
 
