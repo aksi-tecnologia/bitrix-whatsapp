@@ -39,6 +39,7 @@ Clique no ícone da extensão (ou em **Detalhes → Opções da extensão**). Tu
 | Tema WhatsApp | Aplica cores e layout do WhatsApp ao Canal Aberto | ligado |
 | Player de áudio | Troca o player padrão por um com velocidade 1× / 1,5× / 2× | ligado |
 | Botão de gravar áudio | Mostra o microfone no compositor | ligado |
+| Formato do áudio gravado | OGG (Opus, igual ao WhatsApp) ou MP3 | OGG |
 | Ouvir o áudio gravado antes de enviar | Ao parar a gravação, mostra uma prévia para ouvir, descartar ou enviar. Desmarcado, anexa direto ao chat | ligado |
 | URL do webhook (n8n) | Endereço que recebe o áudio para transcrever | vazio |
 | Token (opcional) | Enviado como `Authorization: Bearer <token>` | vazio |
@@ -59,7 +60,7 @@ Ao salvar uma URL de webhook, o Chrome pede permissão para a extensão acessar 
 A extensão só age quando a página tem o bate-papo de Canal Aberto (div `.bx-imol-list-container-recent__container.bx-imol-messenger__scope`). Nas demais telas do Bitrix24 nada muda.
 
 - **Tema** (`content/theme.css`): cores, balões, lista de conversas, cabeçalho e compositor no padrão WhatsApp.
-- **Gravador**: botão de microfone no compositor. Na primeira vez o Chrome pede acesso ao microfone. Grava em Opus e gera um `.ogg` (WebCodecs + muxer próprio em `content/ogg.js`; se o navegador não suportar, usa MediaRecorder/webm). Esc descarta a gravação.
+- **Gravador**: botão de microfone no compositor. Na primeira vez o Chrome pede acesso ao microfone. Grava em Opus e gera um `.ogg` (WebCodecs + muxer próprio em `content/ogg.js`; se o navegador não suportar, usa MediaRecorder/webm). Com o formato MP3 nas opções, gera um `.mp3` mono a 64 kbps com o [LAME](https://lame.sourceforge.io/) (lamejs, LGPL) em `content/vendor/`. Esc descarta a gravação.
 - **Prévia antes de enviar** (desde a v0.2.1): ao parar, o compositor mostra um mini player com 🗑 descartar, ▶ ouvir, barra de tempo e ➤ enviar. Só o ➤ da prévia anexa o áudio. Dá para desligar nas opções.
 - **Envio ao chat:** o arquivo é enviado simulando arrastar e soltar, o que abre a janela "Selecionados" do Bitrix; se o Bitrix não aceitar, tenta colar; se também falhar, o arquivo é baixado para envio manual.
 - **Player**: mensagens com áudio (.oga, .ogg, .mp3…) ganham player com velocidade 1× / 1,5× / 2×.
@@ -124,6 +125,7 @@ content/
   content.js             ativação no Canal Aberto, gravador, player e transcrição
   recorder.js            captura do microfone e codificação Opus
   ogg.js                 montagem do arquivo .ogg
+  vendor/lame.min.js     codificador MP3 (lamejs 1.2.1, LGPL)
   theme.css              tema WhatsApp
   ui.css                 componentes visuais da extensão (gravador, player)
   caller-main.js         botão "Ligar por…" (roda no contexto da página, world MAIN, em todos os frames)

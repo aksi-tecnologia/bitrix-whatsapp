@@ -1,5 +1,5 @@
 const DEFAULTS = {
-  theme: true, recorder: true, recPreview: true, player: true, reorderLines: false,
+  theme: true, recorder: true, recPreview: true, audioFormat: 'ogg', player: true, reorderLines: false,
   webhookUrl: '', webhookToken: '', postReply: true, autoTranscribe: false,
   callLines: null
 };
@@ -13,6 +13,7 @@ let bitrixTabId = null;
 chrome.storage.sync.get(DEFAULTS, (cfg) => {
   BOOLS.forEach((k) => { el(k).checked = !!cfg[k]; });
   TEXTS.forEach((k) => { el(k).value = cfg[k] || ''; });
+  el('audioFormat').value = cfg.audioFormat === 'mp3' ? 'mp3' : 'ogg';
   loadLines(cfg.callLines);
 });
 
@@ -119,6 +120,7 @@ el('save').addEventListener('click', async () => {
   const cfg = {};
   BOOLS.forEach((k) => { cfg[k] = el(k).checked; });
   TEXTS.forEach((k) => { cfg[k] = el(k).value.trim(); });
+  cfg.audioFormat = el('audioFormat').value === 'mp3' ? 'mp3' : 'ogg';
   if (lineState) cfg.callLines = lineState.map((l) => ({ id: l.id, visible: l.visible }));
 
   if (cfg.webhookUrl) {

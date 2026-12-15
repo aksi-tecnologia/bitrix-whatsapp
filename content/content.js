@@ -10,6 +10,7 @@
     theme: true,
     recorder: true,
     recPreview: true,
+    audioFormat: 'ogg',
     player: true,
     webhookUrl: '',
     postReply: true,
@@ -183,7 +184,7 @@
     closePreview();
     const panel = $('.bx-im-send-panel__container');
     if (!panel) return;
-    const r = new window.WABX_VoiceRecorder();
+    const r = new window.WABX_VoiceRecorder({ format: cfg.audioFormat });
     rec = r;
     try {
       await r.start();
@@ -301,7 +302,7 @@
     closePreview();
     const url = URL.createObjectURL(out.file);
     const audio = new Audio(url);
-    // o .ogg gerado aqui pode não informar a duração ao navegador: usa a da gravação
+    // o .ogg/.mp3 gerado aqui pode não informar a duração ao navegador: usa a da gravação
     const total = out.durationMs / 1000;
     const dur = () => (isFinite(audio.duration) && audio.duration > 0 ? audio.duration : total);
 

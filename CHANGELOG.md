@@ -6,6 +6,12 @@ Release é a seção da versão neste arquivo, então escreva aqui o que mudou
 
 Formato: `## [x.y.z] - AAAA-MM-DD`, seguido da lista de mudanças.
 
+## [0.2.5] - 2026-12-15
+
+### Novo
+- Opção "Formato do áudio gravado" nas configurações: OGG (padrão, Opus igual ao WhatsApp) ou MP3. O formato escolhido vale para as próximas gravações, sem recarregar a página.
+  - O MP3 é gerado na própria extensão com o LAME (`content/vendor/lame.min.js`, LGPL), mono a 64 kbps.
+
 ## [0.2.4] - 2026-12-10
 
 ### Corrigido
